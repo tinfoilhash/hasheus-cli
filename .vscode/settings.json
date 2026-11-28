@@ -7,7 +7,6 @@
     "damus",
     "darwin",
     "eose",
-    "ffreestanding",
     "hasheus",
     "jiff",
     "llvm",
@@ -15,7 +14,6 @@
     "musl",
     "nak",
     "ncryptsec",
-    "nostdlibinc",
     "nostr",
     "npub",
     "nsec",
@@ -36,6 +34,7 @@
     "xattr",
     "xdg",
     "yansi",
+    "zigbuild",
     "zstd"
   ]
 }
