@@ -184,13 +184,14 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings
 
 ## releasing
 
-releases are built on a mac, for macos and linux, by
-[`bin/release`](bin/release). it needs [homebrew](https://brew.sh/)'s llvm to
-build for linux, and the [github cli](https://cli.github.com/), logged in, to
-create the release:
+releases are built on linux, for macos and linux, by
+[`bin/release`](bin/release). it needs [zig](https://ziglang.org/download/) and
+[cargo-zigbuild](https://github.com/rust-cross/cargo-zigbuild) to build every
+platform, and the [github cli](https://cli.github.com/), logged in, to create
+the release:
 
 ```bash
-brew install llvm gh
+cargo install --locked cargo-zigbuild
 gh auth login
 ```
 
