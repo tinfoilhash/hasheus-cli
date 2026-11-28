@@ -25,9 +25,10 @@ main() {
   use_rustup_toolchain
   check_tools
 
-  local version
+  local version publisher
   version=$(read_version)
   if [[ $is_dry_run == false ]]; then
+    publisher=$(find_publisher)
     check_gh
     check_publishing_env
     check_release_commit "v$version"
@@ -46,7 +47,7 @@ main() {
     cp "target/$target/release/hasheus" "$DIST_DIR/$name"
   done
 
-  (cd "$DIST_DIR" && shasum -a 256 hasheus-* > SHA256SUMS)
+  (cd "$DIST_DIR" && sha256sum hasheus-* > SHA256SUMS)
 
   if [[ $is_dry_run == true ]]; then
     echo "built v$version in $DIST_DIR"
@@ -54,7 +55,7 @@ main() {
   fi
 
   gh release create "v$version" --verify-tag --generate-notes "$DIST_DIR"/*
-  publish_verifications "v$version"
+  publish_verifications "v$version" "$publisher"
 }
 
 # another rust earlier in the PATH (like a package manager's) ignores
@@ -158,18 +159,33 @@ asset_name() {
   esac
 }
 
-# verifies the binaries with hasheus as built for this machine, once they're
-# uploaded so their download urls work.
+# the binary built for this machine publishes the verifications, so a machine
+# that isn't one of the targets fails here, before the release is created.
+find_publisher() {
+  local name
+  name=hasheus-$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m)
+
+  local target
+  for target in "${TARGETS[@]}"; do
+    if [[ $(asset_name "$target") == "$name" ]]; then
+      echo "$DIST_DIR/$name"
+      return
+    fi
+  done
+
+  fail "no binary is built for this machine to publish the verifications with"
+}
+
+# verifies the binaries once they're uploaded, so their download urls work.
 publish_verifications() {
   local tag=$1
-  local hasheus
-  hasheus="$DIST_DIR/hasheus-$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m)"
+  local publisher=$2
 
   local binary name
   for binary in "$DIST_DIR"/hasheus-*; do
     name=${binary##*/}
     echo "verifying $name"
-    "$hasheus" publish --yes --url "$DOWNLOADS_URL/$tag/$name" "$binary" > /dev/null
+    "$publisher" publish --yes --url "$DOWNLOADS_URL/$tag/$name" "$binary" > /dev/null
   done
 }
 
